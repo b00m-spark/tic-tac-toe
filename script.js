@@ -42,6 +42,12 @@ function createGameBoard() {
             return false;
         return true;
     },
+    checkOccupied(row, col)
+    {
+        if (gameBoard[row][col] === ".")
+            return false;
+        return true;
+    },
     displayBoard(){
         for (let row of gameBoard)
             console.log(row);
@@ -87,9 +93,19 @@ function restart(){
 
 gridboxes.forEach(function(gridbox){
     gridbox.addEventListener("click", ()=> {
+        let row = gridbox.getAttribute("data-row");
+        let col = gridbox.getAttribute("data-col");
+
+        //check if this box is occupied already, if so, return and don't do anything
+        if (gameBoard.checkOccupied(row, col))
+            return;
+        //if someone already won, return and do nothing
+        if (winner != "")
+            return;
+
         //update the newly placed piece in the backend
-        gameBoard.placePieceIn(gridbox.getAttribute("data-row"), gridbox.getAttribute("data-col"), currentPlayer);
-        gameBoard.displayBoard();
+        gameBoard.placePieceIn(row, col, currentPlayer);
+            //gameBoard.displayBoard();
 
         //update on the webpage
         const img = document.createElement("img");
@@ -103,11 +119,11 @@ gridboxes.forEach(function(gridbox){
         //check if anyone has won or if the board is full
         winner = gameBoard.checkWon();
         if (winner === "X")
-            alert("Player 1 won!");
+            display.textContent = "Player 1 won!";
         else if (winner === "O")
-            alert("Player 2 won!");
+            display.textContent = "Player 2 won!";
         else if (gameBoard.checkFull())
-            alert("A Tie");
+            display.textContent = "A Tie";
         else{
         //switch the player for next turn
         currentPlayer = (currentPlayer === "X")? "O": "X";
@@ -120,4 +136,6 @@ const restartBtn = document.querySelector(".restart-btn")
 restartBtn.addEventListener("click", () => {
     gameBoard.clear();
     restart();
+    winner = "";
+    display.textContent = "Current player: " + currentPlayer;
 })
