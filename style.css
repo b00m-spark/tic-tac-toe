@@ -1,0 +1,39 @@
+* {
+    box-sizing: border-box;
+}
+.game-grid {
+    display: grid;
+    width: 610px;
+    grid-template-columns: repeat(3, 200px);
+    grid-template-rows: repeat(3, 200px);
+    gap: 5px;
+    background-color: rgb(33, 32, 32);
+}
+
+.grid-box{
+    width: 100%;
+    height: 100%;
+    background-color: rgb(250, 246, 223);
+}
+
+.piece{
+    display: block;
+    width: 100%;
+}
+
+h1 {
+    margin: 0px;
+}
+.header{
+    font-size: 16px;
+    margin: 5px;
+    display: inline-block;
+}
+
+.restart-btn{
+    display: inline-block;
+    font-size: 16px;
+    padding: 4px 14px;
+    font-family: inherit;
+    margin-left: 20px;
+}

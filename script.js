@@ -45,6 +45,12 @@ function createGameBoard() {
     displayBoard(){
         for (let row of gameBoard)
             console.log(row);
+    },
+    clear() {
+        gameBoard = [
+    [".", ".", "."],
+    [".", ".", "."],
+    [".", ".", "."]];
     }
     }
 }
@@ -61,47 +67,57 @@ function createPlayer(playerName){
     }
 }
 
-function createGame(){
+
     const player1 = createPlayer("player1");
     const player2 = createPlayer("player2");
     const gameBoard = createGameBoard();
 
-    let lastTurn = 2;
     let winner = "";
-    
-    return {playGame() {
-        while (true)
-        {
-            let move = {};
-            if (lastTurn === 2){
-                move = player1.getMove();
-                gameBoard.placePieceIn(move.row, move.col, "X");
-                lastTurn = 1;
-            }
-            else{
-                move = player2.getMove();
-                gameBoard.placePieceIn(move.row, move.col, "O");
-                lastTurn = 2;
-            }
-            gameBoard.displayBoard();
 
-            winner = gameBoard.checkWon();
-            if (winner === "X"){
-                console.log("player1 won!");
-                break;
-            }
-            else if (winner === "O"){
-                console.log("player2 won!");
-                break;
-            }
+let currentPlayer = "X";
 
-            if (gameBoard.checkFull()){
-                console.log("TIE");
-                break;
-            }
-        }
-    }}
+const gridboxes = document.querySelectorAll(".grid-box");
+const display = document.querySelector(".header");
+
+function restart(){
+    gridboxes.forEach(gridbox => {
+        gridbox.innerHTML = "";
+    })
 }
 
-let game = createGame();
-game.playGame();
+gridboxes.forEach(function(gridbox){
+    gridbox.addEventListener("click", ()=> {
+        //update the newly placed piece in the backend
+        gameBoard.placePieceIn(gridbox.getAttribute("data-row"), gridbox.getAttribute("data-col"), currentPlayer);
+        gameBoard.displayBoard();
+
+        //update on the webpage
+        const img = document.createElement("img");
+        if (currentPlayer === "X")
+            img.src = "cross.svg";
+        else
+            img.src = "circle-outline.svg";
+        img.classList.add("piece");
+        gridbox.appendChild(img);
+
+        //check if anyone has won or if the board is full
+        winner = gameBoard.checkWon();
+        if (winner === "X")
+            alert("Player 1 won!");
+        else if (winner === "O")
+            alert("Player 2 won!");
+        else if (gameBoard.checkFull())
+            alert("A Tie");
+        else{
+        //switch the player for next turn
+        currentPlayer = (currentPlayer === "X")? "O": "X";
+        display.textContent = "Current player: " + currentPlayer;
+        }               
+    })
+})
+
+const restartBtn = document.querySelector(".restart-btn")
+restartBtn.addEventListener("click", () => {
+    gameBoard.clear();
+    restart();
+})
